@@ -141,10 +141,10 @@ canvas#cv{display:block;width:100%;height:100%;}
   <div class="overlay" id="ov-start">
     <div class="panel">
       <canvas class="hero" id="hero" width="300" height="280"></canvas>
-      <h1 class="title"><span class="pname">アオくん</span>のおさんぽラン<span>！</span></h1>
+      <h1 class="title"><span class="pname">アオくん</span><b style="font-weight:400;display:inline-block">のおさんぽラン<span>！</span></b></h1>
       <p>タップでジャンプ、空中でもう一回タップで2段ジャンプ。ゴールでは家族が待ってるよ！</p>
       <div class="pick">
-        <div class="seg"><button type="button" data-k="cat">ねこ</button><button type="button" data-k="dog">いぬ</button></div>
+        <div class="seg"><button type="button" data-k="cat">ねこ</button><button type="button" data-k="dog">いぬ</button><button type="button" data-k="chibi">ちびちゃん</button></div>
         <div class="prow"><select id="pk-breed" aria-label="しゅるい"></select><input id="pk-name" maxlength="8" placeholder="なまえ" aria-label="なまえ"></div>
         <div class="pfam" id="pk-fam"></div>
       </div>
@@ -344,7 +344,7 @@ function closedEye(g, x, y, r, happy) {
 }
 function nose(g, x, y, s) {
   g.save(); g.translate(x, y); g.scale(s * 0.62, s * 0.62);
-  g.beginPath(); g.moveTo(-3.6, -1.8); g.lineTo(3.6, -1.8); g.lineTo(0, 2.2); g.closePath(); g.fillStyle = '#e8a090'; g.fill();
+  g.beginPath(); g.moveTo(-3.6, -1.8); g.lineTo(3.6, -1.8); g.lineTo(0, 2.2); g.closePath(); g.fillStyle = CHIBI ? '#f08e98' : '#e8a090'; g.fill();
   g.strokeStyle = 'rgba(120,70,60,.6)'; g.lineWidth = 0.7; g.stroke();
   g.beginPath(); g.moveTo(0, 2.2); g.lineTo(0, 4); g.moveTo(0, 4); g.quadraticCurveTo(-2, 5.6, -3.6, 4.4); g.moveTo(0, 4); g.quadraticCurveTo(2, 5.6, 3.6, 4.4); g.stroke();
   g.restore(); return;
@@ -391,7 +391,13 @@ function furSprite(u, cs, o) {
   return mkS(u, x1 - m, y1 - m, x2 - x1 + 2 * m, y2 - y1 + 2 * m, g => fur(g, cs, o));
 }
 function withBase(u, base, extra) { return mkS(u, base.x0, base.y0, base.w, base.h, g => { put(g, base, 0, 0); extra(g); }); }
+/* ちびちゃん用の描き分け（描画中だけ true にする） */
+let CHIBI = false;
 function cEye(g, x, y, r) {
+  if (CHIBI) { g.fillStyle = rad(g, x, y + r * 0.3, 0, x, y, r * 1.1, [[0, '#f4f7bd'], [0.7, '#d3df80'], [1, '#97a64c']]);
+    ell(g, x, y, r * 1.2, r * 1.12); g.fill(); g.strokeStyle = '#2b2622'; g.lineWidth = r * 0.2; g.stroke();
+    g.fillStyle = '#12100f'; ell(g, x, y - r * 0.05, r * 0.52, r * 0.76); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.97)'; circle(g, x + r * 0.26, y - r * 0.36, r * 0.27); g.fill(); circle(g, x + r * 0.16, y + r * 0.12, r * 0.14); g.fill(); return; }
   g.fillStyle = rad(g, x, y - r * 0.3, 0, x, y, r, [[0, '#a9d4f5'], [0.7, '#5b9bd8'], [1, '#2f5f9a']]);
   g.beginPath(); g.moveTo(x - r * 1.15, y + r * 0.1); g.quadraticCurveTo(x - r * 0.2, y - r * 1.25, x + r * 1.15, y - r * 0.25); g.quadraticCurveTo(x + r * 0.2, y + r * 1.15, x - r * 1.15, y + r * 0.1); g.closePath(); g.fill();
   g.strokeStyle = '#2a2a33'; g.lineWidth = r * 0.24; g.stroke();
@@ -478,21 +484,39 @@ function shagSprite(u, cs, o) {
   const m = (o.len || 7) * 1.4 + 2;
   return mkS(u, x1 - m, y1 - m, x2 - x1 + 2 * m, y2 - y1 + 2 * m, g => shag(g, cs, o));
 }
-function makeCoco(u, P1 = PAL_CREAM, P2 = PAL_POINT) {
+const PAL_SNOW = { ...PAL_CREAM, sil: '#f4f2f0', base: ['#ffffff', '#faf8f6', '#e2dedb'], sh: '160,155,155' };
+function drawBell(g, x, y, r) {
+  g.fillStyle = rad(g, x - r * 0.3, y - r * 0.4, 0, x, y, r, [[0, '#fff6c8'], [0.5, '#e8b83a'], [1, '#a87414']]); circle(g, x, y, r); g.fill();
+  g.strokeStyle = '#7a5210'; g.lineWidth = r * 0.2; g.beginPath(); g.moveTo(x - r * 0.85, y + r * 0.15); g.lineTo(x + r * 0.85, y + r * 0.15); g.moveTo(x, y + r * 0.35); g.lineTo(x, y + r * 0.85); g.stroke();
+}
+function makeChibi(u, P1, P2) { CHIBI = true; try {
+  const C = makeCoco(u, P1, P2, 0.6);
+  const sock = s0 => withBase(u, s0, g => { g.globalCompositeOperation = 'source-atop'; g.fillStyle = lin(g, 0, 8.5, 0, 12, [[0, 'rgba(255,255,255,0)'], [1, '#fdfcfb']]); g.fillRect(-15, 8.5, 32, 20); });
+  C.legN = sock(C.legN); C.legF = sock(C.legF);
+  C.body = withBase(u, C.body, g => { g.globalCompositeOperation = 'source-atop';
+    g.fillStyle = lin(g, 0, -25, 0, -20, [[0, 'rgba(255,255,255,0)'], [1, 'rgba(255,255,255,.95)']]); g.fillRect(-16, -25, 50, 12);
+    g.globalCompositeOperation = 'source-over'; shag(g, [[21, -31, 8], [20, -25, 6.5]], { pal: PAL_SNOW, seed: 61, flow: [-0.3, 1], nw: 0.6, len: 4 }); });
+  C.collar = mkS(u, 8, -42, 32, 26, g => { g.lineCap = 'round';
+    g.strokeStyle = '#a31f2d'; g.lineWidth = 4.4; g.beginPath(); g.ellipse(24, -37, 10.5, 8.6, 0, 0.15, Math.PI - 0.15); g.stroke();
+    g.strokeStyle = '#d8323f'; g.lineWidth = 3.2; g.stroke(); drawBell(g, 27, -24.6, 3); });
+  return C; } finally { CHIBI = false; } }
+function makeCoco(u, P1 = PAL_CREAM, P2 = PAL_POINT, hr = 1) {
+  const Z = CHIBI;
   const ear = (g, a, b, t, inner) => { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
     g.beginPath(); g.moveTo(a[0], a[1]); g.quadraticCurveTo(a[0] + (t[0] - a[0]) * 0.3, t[1] + 6, t[0], t[1]); g.quadraticCurveTo(b[0] + (t[0] - b[0]) * 0.2, t[1] + 9, b[0], b[1]); g.closePath();
-    g.fillStyle = lin(g, 0, t[1], 0, my, [[0, '#7d6f63'], [0.5, '#a89888'], [1, '#e6dccf']]); g.fill();
+    g.fillStyle = lin(g, 0, t[1], 0, my, Z ? [[0, '#857e77'], [0.5, '#a09991'], [1, '#b3aca4']] : [[0, '#7d6f63'], [0.5, '#a89888'], [1, '#e6dccf']]); g.fill();
     if (inner) { g.beginPath(); g.moveTo(a[0] + 4, a[1] - 1); g.quadraticCurveTo(t[0] - 1, t[1] + 8, t[0] + 0.3, t[1] + 4); g.quadraticCurveTo(t[0] + 2, t[1] + 10, b[0] - 4, b[1] - 1); g.closePath(); g.fillStyle = 'rgba(232,170,160,.8)'; g.fill();
       g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 0.6; g.lineCap = 'round'; for (let k = 0; k < 7; k++) { const sx = mx - 4 + k * 1.3; g.beginPath(); g.moveTo(sx, my); g.quadraticCurveTo(sx + 1, my - 6, t[0] + (k - 3) * 0.8, t[1] + 7 + Math.abs(k - 3)); g.stroke(); } }
     g.strokeStyle = 'rgba(232,222,210,.85)'; g.lineWidth = 0.7; for (let k = 0; k < 6; k++) { const q = k / 5, ex = a[0] + (t[0] - a[0]) * q, ey = a[1] + (t[1] - a[1]) * q; g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex - 2.5, ey + 1.5); g.stroke(); } };
   const headBase = mkS(u, -34, -48, 68, 82, g => {
     ear(g, [-16, -10], [-4, -17], [-12, -28], false);
-    shag(g, HEAD, { pal: P1, seed: 41, flow: [-0.9, 0.5], nw: 1.1, len: 6 });
+    shag(g, HEAD, { pal: P1, seed: 41, flow: [-0.9, 0.5], nw: 1.1, len: 6 * hr });
     ear(g, [-4, -17], [12, -12], [6, -30], true);
     g.strokeStyle = '#6a5e54'; g.lineWidth = 0.9; g.lineCap = 'round'; for (const [x, y, a] of []) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.sin(a) * 3, y - Math.cos(a) * 3); g.stroke(); }
     g.save(); circle(g, 0, 1, 21); g.clip();
-    g.fillStyle = rad(g, 5, 4, 2, 5, 4, 15, [[0, 'rgba(125,108,92,.55)'], [0.6, 'rgba(140,122,104,.35)'], [1, 'rgba(140,122,104,0)']]); ell(g, 5, 3, 15, 13); g.fill();
-    g.fillStyle = 'rgba(253,248,241,.9)'; ell(g, 4.5, 11, 6, 3.6); g.fill(); ell(g, -1, 3.5, 2.6, 2); g.fill(); ell(g, 9.5, 3.5, 2.6, 2); g.fill();
+    if (Z) { g.fillStyle = '#fdfcfb'; g.beginPath(); g.moveTo(4.4, -5); g.quadraticCurveTo(5.6, 0, 7.2, 4.5); g.quadraticCurveTo(13, 8, 11.5, 12.5); g.quadraticCurveTo(8, 17, 3, 16.5); g.quadraticCurveTo(-3.5, 15.5, -3.6, 11); g.quadraticCurveTo(-3, 7, 1.4, 4.5); g.quadraticCurveTo(3.2, 0, 4.4, -5); g.closePath(); g.fill(); }
+    else { g.fillStyle = rad(g, 5, 4, 2, 5, 4, 15, [[0, 'rgba(125,108,92,.55)'], [0.6, 'rgba(140,122,104,.35)'], [1, 'rgba(140,122,104,0)']]); ell(g, 5, 3, 15, 13); g.fill();
+    g.fillStyle = 'rgba(253,248,241,.9)'; ell(g, 4.5, 11, 6, 3.6); g.fill(); ell(g, -1, 3.5, 2.6, 2); g.fill(); ell(g, 9.5, 3.5, 2.6, 2); g.fill(); }
     g.strokeStyle = 'rgba(110,94,80,.55)'; g.lineWidth = 1.3; g.lineCap = 'round';
     for (const x of [0, 4, 8]) { g.beginPath(); g.moveTo(x, -19); g.lineTo(x + 0.5, -11); g.stroke(); }
     g.restore();
@@ -504,10 +528,10 @@ function makeCoco(u, P1 = PAL_CREAM, P2 = PAL_POINT) {
   });
   const face = k => withBase(u, headBase, g => cocoFace(g, k));
   return {
-    body: shagSprite(u, BODY, { pal: P1, seed: 11, flow: [-1, 0.45], nw: 0.55, len: 5 }),
-    legN: shagSprite(u, LEG, { pal: P2, seed: 21, flow: [-0.3, 1], nw: 0.5, len: 4.5, stripes: 4.5, stripeC: 'rgba(150,130,110,.25)' }),
-    legF: shagSprite(u, LEG, { pal: P2, seed: 22, flow: [-0.3, 1], nw: 0.5, len: 4.5, stripes: 4.5, stripeC: 'rgba(60,50,42,.35)' }),
-    tail: shagSprite(u, TAIL, { pal: P2, seed: 31, flow: [-0.25, -1], nw: 1.2, len: 5.5, stripes: 6, stripeC: 'rgba(60,50,42,.35)' }),
+    body: shagSprite(u, BODY, { pal: P1, seed: 11, flow: [-1, 0.45], nw: 0.55, len: 5 * hr, stripes: Z ? 9 : 0, stripeC: 'rgba(84,78,72,.2)' }),
+    legN: shagSprite(u, LEG, { pal: P2, seed: 21, flow: [-0.3, 1], nw: 0.5, len: 4.5 * hr, stripes: 4.5, stripeC: 'rgba(150,130,110,.25)' }),
+    legF: shagSprite(u, LEG, { pal: P2, seed: 22, flow: [-0.3, 1], nw: 0.5, len: 4.5 * hr, stripes: 4.5, stripeC: 'rgba(60,50,42,.35)' }),
+    tail: shagSprite(u, TAIL, { pal: P2, seed: 31, flow: [-0.25, -1], nw: 1.2, len: 5.5 * hr, stripes: 6, stripeC: 'rgba(60,50,42,.35)' }),
     head: face('open'), headBlink: face('blink'), headHappy: face('happy'),
     faces: { open: null, blink: null, happy: null, surprise: face('surprise'), cry: face('cry'), wink: face('wink') }
   };
@@ -540,6 +564,7 @@ function drawCoco(g, C, x, y, t, st) {
   put(g, C.body, 0, 0);
   legW(C.legN, -16, -20.5, Math.PI, -0.5 * bw, bF);
   legW(C.legN, 11, -20.5, Math.PI * 1.5, -1.3 * bw, fF);
+  if (C.collar) put(g, C.collar, 0, 0);
   g.save(); g.translate(HEAD_AT[0], HEAD_AT[1]);
   if (bw) g.rotate(-0.3 * bw);
   else if (!st.blitz) g.rotate(Math.sin(p * 0.5) * 0.03);
@@ -619,21 +644,25 @@ function drawCocoAcc(g, k) {
 }
 /* sitting, front-facing Coco for the start screen */
 function makeFrontBase(u, P1 = PAL_CREAM, P2 = PAL_POINT) {
+  const Z = CHIBI, W = Z ? PAL_SNOW : P1, hr = Z ? 0.6 : 1;
   return mkS(u, -50, -112, 100, 122, g => {
     const o = { pal: P1, outline: COCO_LINE }, p = { pal: P2, outline: COCO_LINE };
     shag(g, [[0, -20, 17], [0, -34, 14], [-9, -12, 10], [9, -12, 10]], { ...o, seed: 51, flow: [0, 1], nw: 0.8, len: 8 });
-    shag(g, [[0, -38, 13], [0, -28, 10]], { ...o, seed: 55, flow: [0, 1], nw: 0.9, len: 10 });
+    shag(g, [[0, -38, 13], [0, -28, 10]], { ...o, pal: W, seed: 55, flow: [0, 1], nw: 0.9, len: 10 * hr });
+    if (Z) shag(g, [[0, -20, 8.5], [0, -12, 7]], { pal: W, seed: 57, flow: [0, 1], nw: 0.7, len: 5 });
     shag(g, [[26, -10, 5.5], [20, -4, 6], [11, -2, 6], [1, -2, 6], [-8, -4, 5.5]], { ...p, seed: 56, flow: [0, -1], nw: 1.3, len: 6, stripes: 5, stripeC: 'rgba(60,50,42,.5)' });
-    shag(g, [[-6, -5, 4.6], [6, -5, 4.6]], { ...o, seed: 52, flow: [0, 1], nw: 0.6, len: 3 });
+    shag(g, [[-6, -5, 4.6], [6, -5, 4.6]], { ...o, pal: W, seed: 52, flow: [0, 1], nw: 0.6, len: 3 });
+    if (Z) { g.lineCap = 'round'; g.beginPath(); g.ellipse(0, -47, 14, 8.5, 0, 0.2, Math.PI - 0.2); g.strokeStyle = '#a31f2d'; g.lineWidth = 5.6; g.stroke(); g.strokeStyle = '#d8323f'; g.lineWidth = 4.2; g.stroke(); drawBell(g, 0, -33, 4); }
     for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(sx * 6, -82); g.quadraticCurveTo(sx * 13, -96, sx * 21, -100); g.quadraticCurveTo(sx * 27, -88, sx * 28, -68); g.closePath();
-      g.fillStyle = lin(g, 0, -100, 0, -72, [[0, '#7d6f63'], [0.5, '#a89888'], [1, '#e6dccf']]); g.fill();
+      g.fillStyle = lin(g, 0, -100, 0, -72, Z ? [[0, '#857e77'], [0.5, '#a09991'], [1, '#b3aca4']] : [[0, '#7d6f63'], [0.5, '#a89888'], [1, '#e6dccf']]); g.fill();
       g.beginPath(); g.moveTo(sx * 11, -80); g.quadraticCurveTo(sx * 17, -92, sx * 20, -94); g.quadraticCurveTo(sx * 24, -84, sx * 24, -74); g.closePath(); g.fillStyle = 'rgba(232,170,160,.8)'; g.fill();
       g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 0.8; g.lineCap = 'round'; for (let k = 0; k < 7; k++) { g.beginPath(); g.moveTo(sx * (13 + k * 1.5), -74); g.quadraticCurveTo(sx * (15 + k), -84, sx * (18 + k * 0.4), -90 + Math.abs(k - 3)); g.stroke(); }
       }
-    shag(g, [[0, -64, 23], [-13, -55, 12], [13, -55, 12]], { ...o, seed: 54, flow: [0, 0.5], nw: 1.2, len: 7 });
+    shag(g, [[0, -64, 23], [-13, -55, 12], [13, -55, 12]], { ...o, seed: 54, flow: [0, 0.5], nw: 1.2, len: 7 * hr });
     g.save(); g.beginPath(); circle(g, 0, -64, 23); g.clip();
-    g.fillStyle = rad(g, 0, -57, 3, 0, -57, 20, [[0, 'rgba(125,108,92,.6)'], [0.6, 'rgba(140,122,104,.32)'], [1, 'rgba(140,122,104,0)']]); ell(g, 0, -58, 20, 16); g.fill();
-    g.fillStyle = 'rgba(253,248,241,.92)'; ell(g, 0, -49, 7.5, 4.6); g.fill(); ell(g, -9, -66, 4, 2.6); g.fill(); ell(g, 9, -66, 4, 2.6); g.fill();
+    if (Z) { g.fillStyle = '#fdfcfb'; g.beginPath(); g.moveTo(0, -72); g.quadraticCurveTo(2.2, -66, 4.2, -59); g.quadraticCurveTo(11, -55, 9.5, -49); g.quadraticCurveTo(6, -42, 0, -42); g.quadraticCurveTo(-6, -42, -9.5, -49); g.quadraticCurveTo(-11, -55, -4.2, -59); g.quadraticCurveTo(-2.2, -66, 0, -72); g.closePath(); g.fill(); }
+    else { g.fillStyle = rad(g, 0, -57, 3, 0, -57, 20, [[0, 'rgba(125,108,92,.6)'], [0.6, 'rgba(140,122,104,.32)'], [1, 'rgba(140,122,104,0)']]); ell(g, 0, -58, 20, 16); g.fill();
+    g.fillStyle = 'rgba(253,248,241,.92)'; ell(g, 0, -49, 7.5, 4.6); g.fill(); ell(g, -9, -66, 4, 2.6); g.fill(); ell(g, 9, -66, 4, 2.6); g.fill(); }
     g.strokeStyle = 'rgba(110,94,80,.55)'; g.lineWidth = 1.7; g.lineCap = 'round'; for (const x of [-5, 0, 5]) { g.beginPath(); g.moveTo(x, -86); g.lineTo(x, -75); g.stroke(); }
     g.restore();
     g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 0.6; for (const sx of [-1, 1]) for (const a of [-0.14, 0.02, 0.18]) { g.beginPath(); g.moveTo(sx * 7, -52); g.lineTo(sx * 33, -52 + 26 * a); g.stroke(); }
@@ -1079,7 +1108,10 @@ const CAT_LIST = [['サイベリアン', PAL_CREAM, PAL_POINT, 1], ...[
   ['ロシアンブルー', ['#a8b0bc', '#86909e', '#5e6876'], '60,66,80', 0.95],
   ['白ねこ', ['#ffffff', '#f2f2f4', '#d4d6dc'], '150,152,165', 0.9],
   ['ミケ', ['#fbf5ec', '#f0c08a', '#6a5040'], '120,90,60', 1.0]
-].map(([n, b, sh, sc]) => [n, catPal(b, sh), catPal(b, sh), sc])];
+].map(([n, b, sh, sc]) => [n, catPal(b, sh), catPal(b, sh), sc]),
+  ['ちびちゃん', ...[0, 1].map(() => ({ ...catPal(['#c6c0b8', '#aaa39b', '#857e76'], '78,72,66'), hl: '226,221,215' })), 1.0, true]];
+const CHIBI_I = CAT_LIST.length - 1;
+const makeCat = (u, c) => c[4] ? makeChibi(u, c[1], c[2]) : makeCoco(u, c[1], c[2]);
 const DOG_LIST = [
   { name: 'ビションフリーゼ', make: u => makePoodle(u, PAL_WHITE), s: 1.15 },
   { name: 'ヨーキー', make: makeYorkie, s: 1.12 }, { name: 'コーギー', make: makeCorgi, s: 1.18 },
@@ -1087,11 +1119,11 @@ const DOG_LIST = [
   { name: '黒柴', make: makeShiba, s: 1.45 }, { name: 'チワワ', make: makeChihuahua, s: 0.95 },
   { name: 'ポメラニアン', make: makePom, s: 1.12 }, { name: 'ゴールデン', make: makeGolden, s: 2.15 }
 ];
-const catDef = c => ({ name: c[0], s: c[3], make: u => ({ cat: true, C: makeCoco(u, c[1], c[2]), hb: [-26, -52, 52, 52] }) });
+const catDef = c => ({ name: c[0], s: c[3], make: u => ({ cat: true, C: makeCat(u, c), hb: [-26, -52, 52, 52] }) });
 let PL = { k: 'cat', b: 0, name: 'アオくん', fam: [0, 0, 1, 1, 1] };
 try { Object.assign(PL, JSON.parse(localStorage.getItem('pet-run-pl') || '{}')); } catch (e) {}
 let FRIEND_DEFS = [];
-function setFriends() { FRIEND_DEFS = PL.k === 'cat' ? CAT_LIST.filter((_, i) => i !== PL.b).map(catDef) : DOG_LIST.filter((_, i) => i !== PL.b); }
+function setFriends() { FRIEND_DEFS = PL.k === 'cat' ? [CAT_LIST[CHIBI_I], ...CAT_LIST.slice(0, CHIBI_I)].filter(c => c !== CAT_LIST[PL.b]).map(catDef) : DOG_LIST.filter((_, i) => i !== PL.b); }
 setFriends();
 function makeFriendSprite(d, u) { const F = d.make(u * d.s); F.s = d.s; F.hb = F.hb.map(v => v * d.s); return F; }
 function drawFriend(g, F, x, y, t, hop, bow) {
@@ -1130,7 +1162,7 @@ function makeCloud(u, seed, w) {
 }
 function makeBaseAssets(u) {
   return {
-    coco: PL.k === 'cat' ? makeCoco(u * COCO_S, CAT_LIST[PL.b][1], CAT_LIST[PL.b][2]) : { dogF: makeFriendSprite(DOG_LIST[PL.b], u * COCO_S) }, cone: makeCone(u), puddle: makePuddle(u), pot: makePot(u),
+    coco: PL.k === 'cat' ? makeCat(u * COCO_S, CAT_LIST[PL.b]) : { dogF: makeFriendSprite(DOG_LIST[PL.b], u * COCO_S) }, cone: makeCone(u), puddle: makePuddle(u), pot: makePot(u),
     bone: makeBone(u, false), banana: makeBanana(u), imo: makeImo(u),
     crow: [makeCrow(u, 0), makeCrow(u, 1), makeCrow(u, 2)],
     friends: FRIEND_DEFS.map(d => makeFriendSprite(d, u)),
@@ -3245,11 +3277,13 @@ function buildSelect() {
 }
 function openSelect() { buildSelect(); hideOverlays(); ovSelect.hidden = false; ovSelect.querySelector('.sheet').scrollTop = 0; }
 
+const pickKey = () => PL.k === 'cat' && PL.b === CHIBI_I ? 'chibi' : PL.k;
+const defName = () => PL.k === 'dog' ? 'ココ' : PL.b === CHIBI_I ? 'ちびちゃん' : 'アオくん';
 function applyPick(save) {
   if (save) try { localStorage.setItem('pet-run-pl', JSON.stringify(PL)); } catch (e) {}
   const L = PL.k === 'cat' ? CAT_LIST.map(c => c[0]) : DOG_LIST.map(d => d.name);
   if (PL.b >= L.length) PL.b = 0;
-  document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.k === PL.k));
+  document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.k === pickKey()));
   $('pk-breed').innerHTML = L.map((n, i) => '<option value="' + i + '"' + (i === PL.b ? ' selected' : '') + '>' + n + '</option>').join('');
   $('pk-name').value = PL.name;
   $('pk-fam').innerHTML = '<span class="pfam-t">ゴールで待ってる人</span>' + ALL_FAM.map((p, i) => '<label><input type="checkbox" data-i="' + i + '"' + (PL.fam[i] ? ' checked' : '') + '>' + p.name + '</label>').join('');
@@ -3259,9 +3293,9 @@ function applyPick(save) {
   const gs = document.querySelector('#gauge span'); if (gs) gs.textContent = cat ? 'またたび' : 'ダッシュ';
   setFriends(); setFamily(); famKey = ''; A = makeAssets(U); buildHero(); drawIcons();
 }
-document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { if (PL.k !== b.dataset.k) { PL.k = b.dataset.k; PL.b = 0; PL.name = PL.k === 'cat' ? 'アオくん' : 'ココ'; applyPick(true); } }));
-$('pk-breed').addEventListener('change', e => { PL.b = +e.target.value; applyPick(true); });
-$('pk-name').addEventListener('change', e => { PL.name = e.target.value.trim() || (PL.k === 'cat' ? 'アオくん' : 'ココ'); applyPick(true); });
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { const k = b.dataset.k; if (pickKey() !== k) { PL.k = k === 'dog' ? 'dog' : 'cat'; PL.b = k === 'chibi' ? CHIBI_I : 0; PL.name = defName(); applyPick(true); } }));
+$('pk-breed').addEventListener('change', e => { PL.b = +e.target.value; if (PL.k === 'cat' && (PL.b === CHIBI_I || PL.name === 'ちびちゃん')) PL.name = defName(); applyPick(true); });
+$('pk-name').addEventListener('change', e => { PL.name = e.target.value.trim() || defName(); applyPick(true); });
 $('pk-fam').addEventListener('change', e => { const i = +e.target.dataset.i; PL.fam[i] = e.target.checked ? 1 : 0; if (!PL.fam.some(Boolean)) PL.fam[i] = 1; applyPick(true); });
 $('btn-start').addEventListener('click', () => startStage(prog.unlocked));
 $('btn-select').addEventListener('click', openSelect);
@@ -3303,7 +3337,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pause
 const hero = $('hero'), hctx = hero.getContext('2d');
 const HU = 2.3;
 let heroBase, heroOpen, heroBlink, heroDog = null;
-function buildHero() { if (PL.k === 'dog') { heroDog = makeFriendSprite(DOG_LIST[PL.b], HU * 1.5); return; } heroDog = null; const c = CAT_LIST[PL.b]; heroBase = makeFrontBase(HU, c[1], c[2]); heroOpen = makeFront(HU, heroBase, false); heroBlink = makeFront(HU, heroBase, true); }
+function buildHero() { if (PL.k === 'dog') { heroDog = makeFriendSprite(DOG_LIST[PL.b], HU * 1.5); return; } heroDog = null; const c = CAT_LIST[PL.b]; CHIBI = !!c[4]; heroBase = makeFrontBase(HU, c[1], c[2]); heroOpen = makeFront(HU, heroBase, false); heroBlink = makeFront(HU, heroBase, true); CHIBI = false; }
 buildHero();
 function drawHero() {
   hctx.setTransform(1, 0, 0, 1, 0, 0);
