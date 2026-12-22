@@ -1122,6 +1122,9 @@ const DOG_LIST = [
 const catDef = c => ({ name: c[0], s: c[3], make: u => ({ cat: true, C: makeCat(u, c), hb: [-26, -52, 52, 52] }) });
 let PL = { k: 'cat', b: CHIBI_I, name: 'ちびちゃん', fam: [0, 0, 1, 1, 1] };
 try { Object.assign(PL, JSON.parse(localStorage.getItem('pet-run-pl') || '{}')); } catch (e) {}
+/* QR用：?pet=chibi / ?pet=ao で開くと、その子で始まる（保存ずみの設定より優先） */
+const QPET = /[?&]pet=(chibi|ao)\b/.exec(location.search);
+if (QPET) Object.assign(PL, { k: 'cat' }, QPET[1] === 'chibi' ? { b: CHIBI_I, name: 'ちびちゃん' } : { b: 0, name: 'アオくん' });
 let FRIEND_DEFS = [];
 function setFriends() { FRIEND_DEFS = PL.k === 'cat' ? [CAT_LIST[CHIBI_I], ...CAT_LIST.slice(0, CHIBI_I)].filter(c => c !== CAT_LIST[PL.b]).map(catDef) : DOG_LIST.filter((_, i) => i !== PL.b); }
 setFriends();
