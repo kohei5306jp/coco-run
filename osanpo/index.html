@@ -1,4 +1,4 @@
-<title>アオくんのおさんぽラン</title>
+<title>ちびちゃんのおさんぽラン</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
@@ -141,10 +141,10 @@ canvas#cv{display:block;width:100%;height:100%;}
   <div class="overlay" id="ov-start">
     <div class="panel">
       <canvas class="hero" id="hero" width="300" height="280"></canvas>
-      <h1 class="title"><span class="pname">アオくん</span><b style="font-weight:400;display:inline-block">のおさんぽラン<span>！</span></b></h1>
+      <h1 class="title"><span class="pname">ちびちゃん</span><b style="font-weight:400;display:inline-block">のおさんぽラン<span>！</span></b></h1>
       <p>タップでジャンプ、空中でもう一回タップで2段ジャンプ。ゴールでは家族が待ってるよ！</p>
       <div class="pick">
-        <div class="seg"><button type="button" data-k="cat">ねこ</button><button type="button" data-k="dog">いぬ</button><button type="button" data-k="chibi">ちびちゃん</button></div>
+        <div class="seg"><button type="button" data-k="chibi">ちびちゃん</button><button type="button" data-k="cat">ねこ</button><button type="button" data-k="dog">いぬ</button></div>
         <div class="prow"><select id="pk-breed" aria-label="しゅるい"></select><input id="pk-name" maxlength="8" placeholder="なまえ" aria-label="なまえ"></div>
         <div class="pfam" id="pk-fam"></div>
       </div>
@@ -213,7 +213,7 @@ canvas#cv{display:block;width:100%;height:100%;}
   <div class="overlay" id="ov-pause" hidden>
     <div class="panel">
       <h2>ひとやすみ中</h2>
-      <p><span class="pname">アオくん</span>はお水を飲んでるよ。</p>
+      <p><span class="pname">ちびちゃん</span>はお水を飲んでるよ。</p>
       <button class="btn" id="btn-resume" type="button">つづける</button>
       <button class="btn2" id="btn-quit" type="button">タイトルにもどる</button>
     </div>
@@ -1120,7 +1120,7 @@ const DOG_LIST = [
   { name: 'ポメラニアン', make: makePom, s: 1.12 }, { name: 'ゴールデン', make: makeGolden, s: 2.15 }
 ];
 const catDef = c => ({ name: c[0], s: c[3], make: u => ({ cat: true, C: makeCat(u, c), hb: [-26, -52, 52, 52] }) });
-let PL = { k: 'cat', b: 0, name: 'アオくん', fam: [0, 0, 1, 1, 1] };
+let PL = { k: 'cat', b: CHIBI_I, name: 'ちびちゃん', fam: [0, 0, 1, 1, 1] };
 try { Object.assign(PL, JSON.parse(localStorage.getItem('pet-run-pl') || '{}')); } catch (e) {}
 let FRIEND_DEFS = [];
 function setFriends() { FRIEND_DEFS = PL.k === 'cat' ? [CAT_LIST[CHIBI_I], ...CAT_LIST.slice(0, CHIBI_I)].filter(c => c !== CAT_LIST[PL.b]).map(catDef) : DOG_LIST.filter((_, i) => i !== PL.b); }
